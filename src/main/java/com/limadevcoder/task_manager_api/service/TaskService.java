@@ -3,7 +3,9 @@ package com.limadevcoder.task_manager_api.service;
 import com.limadevcoder.task_manager_api.domain.enums.TaskPriority;
 import com.limadevcoder.task_manager_api.domain.enums.TaskStatus;
 import com.limadevcoder.task_manager_api.domain.model.Task;
+import com.limadevcoder.task_manager_api.dto.request.TaskPriorityUpdateDTO;
 import com.limadevcoder.task_manager_api.dto.request.TaskRequestDTO;
+import com.limadevcoder.task_manager_api.dto.request.TaskStatusUpdateDTO;
 import com.limadevcoder.task_manager_api.dto.request.TaskUpdateDTO;
 import com.limadevcoder.task_manager_api.dto.response.TaskResponseDTO;
 import com.limadevcoder.task_manager_api.exception.BusinessException;
@@ -59,7 +61,7 @@ public class TaskService {
     }
 
 
-    public TaskResponseDTO updatePartial(Long taskId, TaskUpdateDTO taskUpdate) {
+    public void updatePartial(Long taskId, TaskUpdateDTO taskUpdate) {
 
         var task = getEntity(taskId);
 
@@ -78,12 +80,26 @@ public class TaskService {
 
         var updated = taskRepository.save(task);
 
-        return taskMapper.toResponse(updated);
+        taskMapper.toResponse(updated);
     }
 
     public void delete(Long taskId) {
         var task = getEntity(taskId);
         taskRepository.delete(task);
+    }
+
+    public TaskResponseDTO updatePriority(Long taskId, TaskPriorityUpdateDTO request) {
+        var task = getEntity(taskId);
+        task.setPriority(request.getPriority());
+        var updated = taskRepository.save(task);
+        return taskMapper.toResponse(updated);
+    }
+
+    public TaskResponseDTO updateStatus(Long taskId, TaskStatusUpdateDTO request) {
+        var task = getEntity(taskId);
+        task.setStatus(request.getStatus());
+        var updated = taskRepository.save(task);
+        return taskMapper.toResponse(updated);
     }
 
 

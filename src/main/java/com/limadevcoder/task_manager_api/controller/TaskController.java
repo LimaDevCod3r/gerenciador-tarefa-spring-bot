@@ -1,6 +1,8 @@
 package com.limadevcoder.task_manager_api.controller;
 
+import com.limadevcoder.task_manager_api.dto.request.TaskPriorityUpdateDTO;
 import com.limadevcoder.task_manager_api.dto.request.TaskRequestDTO;
+import com.limadevcoder.task_manager_api.dto.request.TaskStatusUpdateDTO;
 import com.limadevcoder.task_manager_api.dto.request.TaskUpdateDTO;
 import com.limadevcoder.task_manager_api.dto.response.TaskResponseDTO;
 import com.limadevcoder.task_manager_api.service.TaskService;
@@ -47,6 +49,18 @@ public class TaskController {
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
         taskService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/priority")
+    public ResponseEntity<TaskResponseDTO> updatePriority(@PathVariable Long id, @Valid @RequestBody TaskPriorityUpdateDTO request) {
+        var response = taskService.updatePriority(id, request);
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<TaskResponseDTO> updateStatus(@PathVariable Long id, @Valid @RequestBody TaskStatusUpdateDTO request) {
+        var response = taskService.updateStatus(id, request);
+        return ResponseEntity.ok(response);
     }
 
 }
