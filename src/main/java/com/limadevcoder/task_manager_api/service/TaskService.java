@@ -2,8 +2,12 @@ package com.limadevcoder.task_manager_api.service;
 
 import com.limadevcoder.task_manager_api.domain.enums.TaskPriority;
 import com.limadevcoder.task_manager_api.domain.enums.TaskStatus;
+import com.limadevcoder.task_manager_api.domain.model.Task;
 import com.limadevcoder.task_manager_api.dto.request.TaskRequestDTO;
+import com.limadevcoder.task_manager_api.dto.request.TaskUpdateDTO;
 import com.limadevcoder.task_manager_api.dto.response.TaskResponseDTO;
+import com.limadevcoder.task_manager_api.exception.BusinessException;
+import com.limadevcoder.task_manager_api.exception.NotFoundException;
 import com.limadevcoder.task_manager_api.mapper.TaskMapper;
 import com.limadevcoder.task_manager_api.repository.TaskRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +29,7 @@ public class TaskService {
         String description = taskRequest.getDescription() == null ? null : taskRequest.getDescription().trim();
 
         if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException("Title is required");
+            throw new BusinessException("Title is required");
         }
 
         if (description != null && description.isBlank()) {
@@ -47,5 +51,47 @@ public class TaskService {
         return taskRepository
                 .findAll(pageable)
                 .map(taskMapper::toResponse);
+    }
+
+    public TaskResponseDTO findById(Long taskId) {
+        var task = getEntity(taskId);
+        return taskMapper.toResponse(task);
+    }
+
+
+    public TaskResponseDTO updatePartial(Long taskId, TaskUpdateDTO taskUpdate) {
+
+        var task = getEntity(taskId);
+
+        if (taskUpdate.getTitle() != null) {
+            String title = taskUpdate.getTitle().trim();
+            if (title.isBlank()) {
+                throw new BusinessException("Title cannot be empty");
+            }
+            task.setTitle(title);
+        }
+
+        if (taskUpdate.getDescription() != null) {
+            String description = taskUpdate.getDescription().trim();
+            task.setDescription(description.isBlank() ? null : description);
+        }
+
+        var updated = taskRepository.save(task);
+
+        return taskMapper.toResponse(updated);
+    }
+
+    public void delete(Long taskId) {
+        var task = getEntity(taskId);
+        taskRepository.delete(task);
+    }
+
+
+    private Task getEntity(Long taskId) {
+
+        return taskRepository.findById(taskId)
+                .orElseThrow(() -> new NotFoundException(
+                        String.format("Task with id %d not found", taskId)
+                ));
     }
 }

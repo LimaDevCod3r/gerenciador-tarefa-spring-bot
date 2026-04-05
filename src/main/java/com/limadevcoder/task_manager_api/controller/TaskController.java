@@ -1,6 +1,7 @@
 package com.limadevcoder.task_manager_api.controller;
 
 import com.limadevcoder.task_manager_api.dto.request.TaskRequestDTO;
+import com.limadevcoder.task_manager_api.dto.request.TaskUpdateDTO;
 import com.limadevcoder.task_manager_api.dto.response.TaskResponseDTO;
 import com.limadevcoder.task_manager_api.service.TaskService;
 import jakarta.validation.Valid;
@@ -25,8 +26,27 @@ public class TaskController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<TaskResponseDTO>> findAll(Pageable pageable){
+    public ResponseEntity<Page<TaskResponseDTO>> findAll(Pageable pageable) {
         var response = taskService.findAll(pageable);
         return ResponseEntity.ok(response);
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<TaskResponseDTO> findById(@PathVariable Long id) {
+        var response = taskService.findById(id);
+        return ResponseEntity.ok().body(response);
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<TaskResponseDTO> updatePartial(@PathVariable Long id, @RequestBody TaskUpdateDTO taskUpdateDTO) {
+        taskService.updatePartial(id, taskUpdateDTO);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteById(@PathVariable Long id) {
+        taskService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
 }
