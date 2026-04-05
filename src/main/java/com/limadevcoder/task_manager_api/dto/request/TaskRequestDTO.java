@@ -1,5 +1,6 @@
 package com.limadevcoder.task_manager_api.dto.request;
 
+import com.limadevcoder.task_manager_api.domain.enums.TaskPriority;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -15,4 +16,6 @@ public class TaskRequestDTO {
 
     @Size(max = 1000, message = "Description must contain a maximum of 1000 characters.")
     private String description;
+
+    private TaskPriority priority;
 }

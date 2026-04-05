@@ -17,6 +17,7 @@ public class TaskMapper implements BaseMapper<Task, TaskRequestDTO, TaskResponse
         return Task.builder()
                 .title(taskRequestDTO.getTitle())
                 .description(taskRequestDTO.getDescription())
+                .priority(taskRequestDTO.getPriority())
                 .build();
     }
 

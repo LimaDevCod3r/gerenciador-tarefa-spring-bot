@@ -38,7 +38,7 @@ public class TaskService {
 
         var taskEntity = taskMapper.toEntity(taskRequest);
         taskEntity.setStatus(TaskStatus.PENDING);
-        taskEntity.setPriority(TaskPriority.LOW);
+        taskEntity.setPriority(taskRequest.getPriority() != null ? taskRequest.getPriority() : TaskPriority.LOW);
         taskEntity.setCompleted(false);
 
         var savedTask = taskRepository.save(taskEntity);
