@@ -7,6 +7,8 @@ import com.limadevcoder.task_manager_api.dto.response.TaskResponseDTO;
 import com.limadevcoder.task_manager_api.mapper.TaskMapper;
 import com.limadevcoder.task_manager_api.repository.TaskRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -38,5 +40,12 @@ public class TaskService {
         var savedTask = taskRepository.save(taskEntity);
 
         return taskMapper.toResponse(savedTask);
+    }
+
+
+    public Page<TaskResponseDTO> findAll(Pageable pageable) {
+        return taskRepository
+                .findAll(pageable)
+                .map(taskMapper::toResponse);
     }
 }
