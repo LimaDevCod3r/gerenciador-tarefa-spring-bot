@@ -1,3 +1,6 @@
 spring:
   application:
     name: task-manager-api
+
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
