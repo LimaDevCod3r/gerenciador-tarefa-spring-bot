@@ -119,6 +119,17 @@ public class TaskService {
     public TaskResponseDTO updatePriority(Long taskId, TaskPriorityUpdateDTO request) {
         var task = getEntity(taskId);
         task.setPriority(request.getPriority());
+
+        if (request.getPriority() == TaskPriority.HIGH && task.getDueDate() == null) {
+            throw new BusinessException("Due date is required for HIGH priority tasks");
+        }
+        if (request.getPriority() == TaskPriority.MEDIUM && task.getDueDate() == null) {
+            throw new BusinessException("Due date is required for MEDIUM priority tasks");
+        }
+        if (request.getPriority() == TaskPriority.HIGH && task.getDueDate().isAfter(LocalDate.now().plusDays(7))) {
+            throw new BusinessException("High priority tasks must have a due date within 7 days");
+        }
+
         var updated = taskRepository.save(task);
         return taskMapper.toResponse(updated);
     }
