@@ -6,6 +6,7 @@ import com.limadevcoder.task_manager_api.domain.enums.TaskStatus;
 import lombok.Builder;
 import lombok.Getter;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @JsonPropertyOrder(
@@ -34,7 +35,7 @@ public class TaskResponseDTO {
 
     private TaskPriority priority;
 
-    private LocalDateTime dueDate;
+    private LocalDate dueDate;
 
     private Boolean completed;
 
