@@ -14,8 +14,12 @@ import com.limadevcoder.task_manager_api.mapper.TaskMapper;
 import com.limadevcoder.task_manager_api.repository.TaskRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.util.Comparator;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -50,9 +54,17 @@ public class TaskService {
 
 
     public Page<TaskResponseDTO> findAll(Pageable pageable) {
-        return taskRepository
-                .findAll(pageable)
-                .map(taskMapper::toResponse);
+        Page<Task> page = taskRepository.findAll(pageable);
+
+        if (pageable.getSort().isEmpty()) {
+            List<Task> sorted = page.getContent().stream()
+                    .sorted(Comparator.comparingInt(t -> t.getPriority().ordinal()))
+                    .toList();
+            return new PageImpl<>(sorted, pageable, page.getTotalElements())
+                    .map(taskMapper::toResponse);
+        }
+
+        return page.map(taskMapper::toResponse);
     }
 
     public TaskResponseDTO findById(Long taskId) {
