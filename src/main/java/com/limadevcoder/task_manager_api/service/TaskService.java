@@ -153,8 +153,6 @@ public class TaskService {
 
     private void validateStatusTransition(Task task, TaskStatus newStatus) {
         TaskStatus currentStatus = task.getStatus();
-        TaskPriority priority = task.getPriority();
-
         if (currentStatus == TaskStatus.PENDING && newStatus == TaskStatus.COMPLETED) {
             throw new BusinessException("Tasks must be IN_PROGRESS before being marked as COMPLETED");
         }
