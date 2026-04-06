@@ -52,8 +52,9 @@ public class Task {
     @JoinColumn(name = "team_id")
     private Team team;
 
-    @Column(name = "assignable_to")
-    private Long assignableTo;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assignee_id")
+    private User assignee;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
