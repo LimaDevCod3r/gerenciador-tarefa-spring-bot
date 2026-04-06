@@ -144,8 +144,8 @@ public class TaskService {
         TaskStatus currentStatus = task.getStatus();
         TaskPriority priority = task.getPriority();
 
-        if (currentStatus == TaskStatus.PENDING && newStatus == TaskStatus.COMPLETED && priority != TaskPriority.LOW) {
-            throw new BusinessException("Tasks with " + priority + " priority must be IN_PROGRESS before being marked as COMPLETED");
+        if (currentStatus == TaskStatus.PENDING && newStatus == TaskStatus.COMPLETED) {
+            throw new BusinessException("Tasks must be IN_PROGRESS before being marked as COMPLETED");
         }
     }
 }
