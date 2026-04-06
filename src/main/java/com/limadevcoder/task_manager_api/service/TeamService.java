@@ -5,6 +5,7 @@ import com.limadevcoder.task_manager_api.domain.model.Team;
 import com.limadevcoder.task_manager_api.domain.model.TeamMember;
 import com.limadevcoder.task_manager_api.domain.model.User;
 import com.limadevcoder.task_manager_api.dto.request.TeamRequestDTO;
+import com.limadevcoder.task_manager_api.dto.response.TeamMemberResponseDTO;
 import com.limadevcoder.task_manager_api.dto.response.TeamResponseDTO;
 import com.limadevcoder.task_manager_api.exception.BusinessException;
 import com.limadevcoder.task_manager_api.exception.NotFoundException;
@@ -87,5 +88,21 @@ public class TeamService {
         teamMemberRepository.deleteAll(teamMemberRepository.findByTeam(team));
 
         teamRepository.delete(team);
+    }
+
+
+    public List<TeamMemberResponseDTO> getTeamMembers(Long teamId) {
+        var team = teamRepository.findById(teamId)
+                .orElseThrow(() -> new NotFoundException("Team with id " + teamId + " not found"));
+
+        var members = teamMemberRepository.findByTeam(team);
+
+        return members.stream()
+                .map(m -> TeamMemberResponseDTO.builder()
+                        .userId(m.getUser().getId())
+                        .username(m.getUser().getUsername())
+                        .roleInTeam(m.getRoleInTeam())
+                        .build())
+                .toList();
     }
 }

@@ -3,19 +3,19 @@ package com.limadevcoder.task_manager_api.service;
 import com.limadevcoder.task_manager_api.domain.enums.TaskPriority;
 import com.limadevcoder.task_manager_api.domain.enums.TaskStatus;
 import com.limadevcoder.task_manager_api.domain.model.Task;
-import com.limadevcoder.task_manager_api.dto.request.TaskPriorityUpdateDTO;
-import com.limadevcoder.task_manager_api.dto.request.TaskRequestDTO;
-import com.limadevcoder.task_manager_api.dto.request.TaskStatusUpdateDTO;
-import com.limadevcoder.task_manager_api.dto.request.TaskUpdateDTO;
+import com.limadevcoder.task_manager_api.domain.model.User;
+import com.limadevcoder.task_manager_api.dto.request.*;
 import com.limadevcoder.task_manager_api.dto.response.TaskResponseDTO;
 import com.limadevcoder.task_manager_api.exception.BusinessException;
 import com.limadevcoder.task_manager_api.exception.NotFoundException;
 import com.limadevcoder.task_manager_api.mapper.TaskMapper;
 import com.limadevcoder.task_manager_api.repository.TaskRepository;
+import com.limadevcoder.task_manager_api.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -28,6 +28,7 @@ public class TaskService {
 
     private final TaskRepository taskRepository;
     private final TaskMapper taskMapper;
+    private final UserRepository userRepository;
 
 
     public TaskResponseDTO save(TaskRequestDTO taskRequest) {
@@ -140,6 +141,49 @@ public class TaskService {
         task.setStatus(request.getStatus());
         var updated = taskRepository.save(task);
         return taskMapper.toResponse(updated);
+    }
+
+    public TaskResponseDTO assignTask(Long taskId, TaskAssignDTO request){
+        var task = getEntity(taskId);
+        var user = userRepository.findById(request.getAssigneeId())
+                .orElseThrow(() -> new NotFoundException("User with id " + request.getAssigneeId() + " not found"));
+
+        task.setAssignee(user);
+        task.setStatus(TaskStatus.PENDING);
+        var updated = taskRepository.save(task);
+        return taskMapper.toResponse(updated);
+    }
+
+    public void acceptTask(Long taskId) {
+        var task = getEntity(taskId);
+        var user = getAuthenticatedUser();
+
+        if (task.getAssignee() == null || !task.getAssignee().getId().equals(user.getId())) {
+            throw new BusinessException("This task was not assigned to you");
+        }
+
+        task.setStatus(TaskStatus.IN_PROGRESS);
+        taskRepository.save(task);
+
+    }
+
+    public void declineTask(Long taskId) {
+        var task = getEntity(taskId);
+        var user = getAuthenticatedUser();
+
+        if (task.getAssignee() == null || !task.getAssignee().getId().equals(user.getId())) {
+            throw new BusinessException("This task was not assigned to you");
+        }
+
+        task.setAssignee(null);
+        task.setStatus(TaskStatus.PENDING);
+        taskRepository.save(task);
+    }
+
+
+    private User getAuthenticatedUser() {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        return (User) auth.getPrincipal();
     }
 
 

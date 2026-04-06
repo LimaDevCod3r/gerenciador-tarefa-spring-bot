@@ -1,5 +1,6 @@
 package com.limadevcoder.task_manager_api.controller;
 
+import com.limadevcoder.task_manager_api.dto.request.TaskAssignDTO;
 import com.limadevcoder.task_manager_api.dto.request.TaskPriorityUpdateDTO;
 import com.limadevcoder.task_manager_api.dto.request.TaskRequestDTO;
 import com.limadevcoder.task_manager_api.dto.request.TaskStatusUpdateDTO;
@@ -65,5 +66,24 @@ public class TaskController {
     public ResponseEntity<TaskResponseDTO> updateStatus(@PathVariable Long id, @Valid @RequestBody TaskStatusUpdateDTO request) {
         var response = taskService.updateStatus(id, request);
         return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}/assign")
+    @PreAuthorize("hasRole('SENIOR')")
+    public ResponseEntity<TaskResponseDTO> assignTask(@PathVariable Long id, @Valid @RequestBody TaskAssignDTO request) {
+        var response = taskService.assignTask(id, request);
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}/accept")
+    public ResponseEntity<Void> acceptTask(@PathVariable Long id) {
+        taskService.acceptTask(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/decline")
+    public ResponseEntity<Void> declineTask(@PathVariable Long id) {
+        taskService.declineTask(id);
+        return ResponseEntity.noContent().build();
     }
 }

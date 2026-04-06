@@ -1,6 +1,7 @@
 package com.limadevcoder.task_manager_api.controller;
 
 import com.limadevcoder.task_manager_api.dto.request.TeamRequestDTO;
+import com.limadevcoder.task_manager_api.dto.response.TeamMemberResponseDTO;
 import com.limadevcoder.task_manager_api.dto.response.TeamResponseDTO;
 import com.limadevcoder.task_manager_api.service.TeamService;
 import jakarta.validation.Valid;
@@ -9,6 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/team")
@@ -28,5 +31,11 @@ public class TeamController {
     public ResponseEntity<Void> deleteTeam(@PathVariable Long id) {
         teamService.deleteTeam(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/members")
+    public ResponseEntity<List<TeamMemberResponseDTO>> getTeamMembers(@PathVariable Long id) {
+        var response = teamService.getTeamMembers(id);
+        return ResponseEntity.ok(response);
     }
 }
