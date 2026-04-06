@@ -48,6 +48,13 @@ public class Task {
     @Column(name = "completed", nullable = false)
     private Boolean completed = false;
 
+    @ManyToOne
+    @JoinColumn(name = "team_id")
+    private Team team;
+
+    @Column(name = "assignable_to")
+    private Long assignableTo;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
