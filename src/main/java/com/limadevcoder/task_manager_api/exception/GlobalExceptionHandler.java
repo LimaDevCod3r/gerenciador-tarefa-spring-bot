@@ -10,6 +10,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
+import org.springframework.security.access.AccessDeniedException;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -48,6 +50,20 @@ public class GlobalExceptionHandler {
                         )
                 );
 
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDeniedException(RuntimeException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(
+                        new ErrorResponse(
+                                "Access denied.",
+                                HttpStatus.FORBIDDEN.value(),
+                                request.getRequestURI(),
+                                LocalDateTime.now(),
+                                null
+                        )
+                );
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

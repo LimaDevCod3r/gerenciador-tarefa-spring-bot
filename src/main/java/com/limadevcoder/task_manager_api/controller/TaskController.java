@@ -12,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -22,6 +23,7 @@ public class TaskController {
     private final TaskService taskService;
 
     @PostMapping
+    @PreAuthorize("hasRole('SENIOR')")
     public ResponseEntity<TaskResponseDTO> saveTask(@Valid @RequestBody TaskRequestDTO requestDTO) {
         var response = taskService.save(requestDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -46,12 +48,14 @@ public class TaskController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('SENIOR')")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
         taskService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{id}/priority")
+    @PreAuthorize("hasRole('SENIOR')")
     public ResponseEntity<TaskResponseDTO> updatePriority(@PathVariable Long id, @Valid @RequestBody TaskPriorityUpdateDTO request) {
         var response = taskService.updatePriority(id, request);
         return ResponseEntity.ok(response);
@@ -62,5 +66,4 @@ public class TaskController {
         var response = taskService.updateStatus(id, request);
         return ResponseEntity.ok(response);
     }
-
 }
