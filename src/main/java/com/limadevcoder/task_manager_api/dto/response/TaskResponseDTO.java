@@ -1,6 +1,7 @@
 package com.limadevcoder.task_manager_api.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.limadevcoder.task_manager_api.domain.enums.TaskDifficulty;
 import com.limadevcoder.task_manager_api.domain.enums.TaskPriority;
 import com.limadevcoder.task_manager_api.domain.enums.TaskStatus;
 import lombok.Builder;
@@ -35,6 +36,7 @@ public class TaskResponseDTO {
 
     private TaskPriority priority;
 
+    private TaskDifficulty difficulty;
     private LocalDate dueDate;
 
     private Boolean completed;

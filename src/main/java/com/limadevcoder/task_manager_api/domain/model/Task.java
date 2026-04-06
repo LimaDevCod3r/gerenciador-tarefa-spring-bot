@@ -1,5 +1,6 @@
 package com.limadevcoder.task_manager_api.domain.model;
 
+import com.limadevcoder.task_manager_api.domain.enums.TaskDifficulty;
 import com.limadevcoder.task_manager_api.domain.enums.TaskPriority;
 import com.limadevcoder.task_manager_api.domain.enums.TaskStatus;
 import jakarta.persistence.*;
@@ -36,6 +37,10 @@ public class Task {
     @Enumerated(EnumType.STRING)
     @Column(name = "priority", nullable = false)
     private TaskPriority priority;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "difficulty", nullable = false)
+    private TaskDifficulty difficulty;
 
     @Column(name = "due_date")
     private LocalDate dueDate;
