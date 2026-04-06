@@ -109,6 +109,7 @@ public class TaskService {
 
     public TaskResponseDTO updateStatus(Long taskId, TaskStatusUpdateDTO request) {
         var task = getEntity(taskId);
+        validateStatusTransition(task,request.getStatus());
         task.setStatus(request.getStatus());
         var updated = taskRepository.save(task);
         return taskMapper.toResponse(updated);
@@ -121,5 +122,14 @@ public class TaskService {
                 .orElseThrow(() -> new NotFoundException(
                         String.format("Task with id %d not found", taskId)
                 ));
+    }
+
+    private void validateStatusTransition(Task task, TaskStatus newStatus) {
+        TaskStatus currentStatus = task.getStatus();
+        TaskPriority priority = task.getPriority();
+
+        if (priority == TaskPriority.HIGH && currentStatus == TaskStatus.PENDING && newStatus == TaskStatus.COMPLETED) {
+            throw new BusinessException("High priority tasks must be IN_PROGRESS before being marked as COMPLETED");
+        }
     }
 }
