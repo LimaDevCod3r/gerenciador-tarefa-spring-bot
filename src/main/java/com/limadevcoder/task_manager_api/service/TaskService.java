@@ -18,6 +18,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 
@@ -48,6 +49,12 @@ public class TaskService {
 
         if (taskEntity.getPriority() == TaskPriority.MEDIUM && taskEntity.getDueDate() == null) {
             throw new BusinessException("Due date is required for MEDIUM priority tasks");
+        }
+
+        if (taskEntity.getPriority() == TaskPriority.HIGH && taskEntity.getDueDate() != null
+                && taskEntity.getDueDate().isAfter(LocalDate.now().plusDays(7))
+        ) {
+            throw new BusinessException("High priority tasks must have a due date within 7 days");
         }
 
         taskEntity.setCompleted(false);
