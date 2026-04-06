@@ -51,11 +51,15 @@ public class TaskService {
             throw new BusinessException("Due date is required for MEDIUM priority tasks");
         }
 
-        if (taskEntity.getPriority() == TaskPriority.HIGH && taskEntity.getDueDate() != null
-                && taskEntity.getDueDate().isAfter(LocalDate.now().plusDays(7))
-        ) {
-            throw new BusinessException("High priority tasks must have a due date within 7 days");
+        if (taskEntity.getPriority() == TaskPriority.HIGH) {
+            if (taskEntity.getDueDate() == null) {
+                throw new BusinessException("Due is required for HIGH priority tasks");
+            }
+            if (taskEntity.getDueDate().isAfter(LocalDate.now().plusDays(7))) {
+                throw new BusinessException("High priority tasks must have a due date within 7 days");
+            }
         }
+
 
         taskEntity.setCompleted(false);
 
